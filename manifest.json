@@ -1,0 +1,17 @@
+{
+  "name": "Clim’Relevé",
+  "short_name": "Clim’Relevé",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#153b64",
+  "description": "Relevé technique d’installation de climatisation",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

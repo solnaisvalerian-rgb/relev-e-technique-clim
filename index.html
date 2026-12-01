@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153b64">
+<meta name="description" content="Application de relevé technique pour installations de climatisation.">
+<link rel="manifest" href="manifest.json">
+<title>Clim’Relevé</title>
+<style>
+:root{--navy:#153b64;--blue:#2684d9;--bg:#f3f6fa;--ink:#172536;--muted:#607184;--line:#dce4ec;--white:#fff;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:16px max(16px,env(safe-area-inset-left));position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0b274422}
+.head{max-width:1100px;margin:auto;display:flex;align-items:center;gap:12px}.logoMark{width:42px;height:42px;border-radius:12px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
+header h1{font-size:20px;margin:0}header p{font-size:12px;margin:0;color:#d9e8f7}
+main{max-width:1100px;margin:20px auto;padding:0 14px 60px}.card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 15px;box-shadow:0 3px 14px #19344c08}
+h2{font-size:19px;margin:0 0 14px;color:var(--navy)}h3{font-size:16px;margin:18px 0 10px}
+nav{display:flex;gap:8px;overflow:auto;padding:0 0 12px;scrollbar-width:thin}
+nav button,.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:650;background:#e6edf5;color:var(--navy);white-space:nowrap;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);color:white}.btn.secondary{background:#e8eef5;color:var(--navy)}.btn.danger{background:#fff0f0;color:#a52a2a}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#405368}
+input,textarea,select{width:100%;border:1px solid #cbd6e1;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink);min-width:0}
+textarea{min-height:88px;resize:vertical}input[type=file]{padding:8px}input[type=checkbox]{width:auto}
+.muted,.hint{color:var(--muted);font-size:13px}.section{display:none}.section.active{display:block}
+.archive-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.archive-item:last-child{border-bottom:0}.archive-info{min-width:0}.archive-info strong{display:block;color:var(--navy);overflow-wrap:anywhere}
+.archive-actions{display:flex;gap:7px;flex-wrap:wrap}.empty-state{padding:22px;text-align:center;color:var(--muted);background:#f7f9fc;border-radius:12px}
+.repeat{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff}
+.repeat-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.repeat-head strong{color:var(--navy)}
+.photos{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.photos img{width:105px;height:85px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.status{font-size:12px;color:#d7e9f9;margin-left:auto}.pill{display:inline-block;background:#e8f3ff;color:#15558e;padding:4px 8px;border-radius:99px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:15px}main{margin-top:12px}header{padding-top:12px;padding-bottom:12px}.status{display:none}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.card{box-shadow:none;border:0;padding:0;margin:0 0 16px}.section{display:block!important;page-break-inside:avoid}main{max-width:none;margin:0;padding:0}.photos img{width:130px;height:100px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logoMark">❄</div><div><h1 id="brandTitle">Clim’Relevé</h1><p>Relevé technique d’installation de climatisation</p></div><span class="status" id="saveStatus">Sauvegarde locale</span></div></header>
+<main>
+<div class="card no-print">
+ <nav id="tabs">
+  <button class="active" data-tab="accueil">Mes relevés</button><button data-tab="chantier">Chantier</button><button data-tab="interieurs">Unités intérieures</button><button data-tab="exterieur">Groupe extérieur</button><button data-tab="liaisons">Liaisons</button><button data-tab="electrique">Électricité / TGBT</button><button data-tab="remplacement">Remplacement</button><button data-tab="synthese">Synthèse</button><button data-tab="entreprise">Mon entreprise</button>
+ </nav>
+ <div class="actions">
+  <button class="btn primary" id="newBtn">+ Nouveau relevé</button><button class="btn secondary" id="exportBtn">Exporter le chantier</button><label class="btn secondary" for="importFile">Importer</label><input id="importFile" type="file" accept=".json,application/json" hidden><button class="btn primary" id="pdfBtn">Rapport / PDF</button>
+ </div>
+ <p class="hint">Les données sont enregistrées sur cet appareil. Pour les transférer ou les sauvegarder ailleurs, utilisez l’export JSON.</p>
+</div>
+
+<section class="section active" id="accueil">
+ <div class="card">
+  <h2>Mes relevés</h2>
+  <p class="muted">Retrouve ici tous les relevés enregistrés sur cet appareil. Ouvre un dossier pour le consulter ou le modifier.</p>
+  <div id="archiveList"></div>
+  <div class="actions no-print"><button class="btn primary" id="newFromHome">+ Créer un nouveau relevé</button></div>
+ </div>
+</section>
+<section class="section" id="chantier">
+ <div class="card"><h2>Informations du chantier</h2><div class="grid">
+  <div class="field"><label>Nom du client</label><input data-path="chantier.client" placeholder="Nom / société"></div>
+  <div class="field"><label>Contact sur place</label><input data-path="chantier.contact" placeholder="Nom et téléphone"></div>
+  <div class="field"><label>Adresse du chantier</label><input data-path="chantier.adresse" placeholder="Adresse complète"></div>
+  <div class="field"><label>Date du relevé</label><input type="date" data-path="chantier.date"></div>
+  <div class="field"><label>Technicien</label><input data-path="chantier.technicien" placeholder="Nom du technicien"></div>
+  <div class="field"><label>Type de projet</label><select data-path="chantier.type"><option value="">Choisir…</option><option>Installation neuve</option><option>Remplacement</option><option>Extension</option><option>Diagnostic / modification</option></select></div>
+  <div class="field full"><label>Informations générales / accès</label><textarea data-path="chantier.infos" placeholder="Accès, horaires, contraintes, étage…"></textarea></div>
+ </div></div>
+</section>
+
+<section class="section" id="interieurs"><div class="card"><h2>Unités intérieures</h2><p class="muted">Ajouter une fiche par unité intérieure. Les photos sont intégrées à la sauvegarde du relevé.</p><div id="indoorList"></div><button class="btn primary no-print" id="addIndoor">+ Ajouter une unité intérieure</button></div></section>
+<section class="section" id="exterieur"><div class="card"><h2>Groupe extérieur</h2><div class="grid">
+ <div class="field"><label>Emplacement prévu</label><input data-path="exterieur.emplacement"></div><div class="field"><label>Marque / modèle</label><input data-path="exterieur.modele"></div>
+ <div class="field"><label>Dimensions / encombrement</label><input data-path="exterieur.dimensions"></div><div class="field"><label>Support / fixation</label><input data-path="exterieur.support"></div>
+ <div class="field"><label>Évacuation des condensats</label><input data-path="exterieur.condensats"></div><div class="field"><label>Accès / manutention</label><input data-path="exterieur.acces"></div>
+ <div class="field full"><label>Observations</label><textarea data-path="exterieur.observations"></textarea></div>
+ <div class="field full"><label>Photos du groupe extérieur</label><input type="file" accept="image/*" multiple data-photos="exterieur"></div><div class="field full"><div class="photos" id="photos-exterieur"></div></div>
+ </div></div></section>
+<section class="section" id="liaisons"><div class="card"><h2>Liaisons frigorifiques et goulottes</h2><p class="muted">Décrire chaque parcours ou liaison séparément.</p><div id="lineList"></div><button class="btn primary no-print" id="addLine">+ Ajouter une liaison</button></div></section>
+<section class="section" id="electrique"><div class="card"><h2>Électricité / TGBT</h2><div class="grid">
+ <div class="field"><label>Emplacement du tableau</label><input data-path="electrique.emplacement"></div><div class="field"><label>Distance estimée jusqu’à l’équipement</label><input data-path="electrique.distance"></div>
+ <div class="field"><label>Informations visibles / repérage</label><textarea data-path="electrique.infos"></textarea></div><div class="field"><label>Contraintes / réserves</label><textarea data-path="electrique.reserves"></textarea></div>
+ <div class="field full"><label>Photos du TGBT / tableau</label><input type="file" accept="image/*" multiple data-photos="electrique"></div><div class="field full"><div class="photos" id="photos-electrique"></div></div>
+ </div><p class="hint">Les sections, protections, raccordements et la conformité doivent être vérifiés et validés par une personne qualifiée avant travaux.</p></div></section>
+<section class="section" id="remplacement"><div class="card"><h2>Remplacement d’une installation existante</h2><label><input type="checkbox" data-path="remplacement.actif"> Ce chantier concerne le remplacement d’une installation existante</label><div class="grid" style="margin-top:12px">
+ <div class="field"><label>Installation existante / matériel</label><textarea data-path="remplacement.existant"></textarea></div><div class="field"><label>Matériel à déposer / évacuer</label><textarea data-path="remplacement.depose"></textarea></div>
+ <div class="field"><label>Contraintes particulières</label><textarea data-path="remplacement.contraintes"></textarea></div><div class="field"><label>Récupération / traitement à prévoir</label><textarea data-path="remplacement.recuperation"></textarea></div>
+ <div class="field full"><label>Photos de l’installation existante</label><input type="file" accept="image/*" multiple data-photos="remplacement"></div><div class="field full"><div class="photos" id="photos-remplacement"></div></div>
+ </div></div></section>
+<section class="section" id="synthese"><div class="card"><h2>Synthèse et travaux à prévoir</h2><div class="grid">
+ <div class="field full"><label>Travaux à prévoir</label><textarea data-path="synthese.travaux" placeholder="Décrire les travaux à réaliser…"></textarea></div>
+ <div class="field"><label>Fournitures / matériel à prévoir</label><textarea data-path="synthese.fournitures"></textarea></div><div class="field"><label>Réserves / points de vigilance</label><textarea data-path="synthese.reserves"></textarea></div>
+ <div class="field full"><label>Observations finales</label><textarea data-path="synthese.observations"></textarea></div>
+ </div></div></section>
+<section class="section" id="entreprise"><div class="card"><h2>Personnalisation de l’entreprise</h2><p class="muted">Ces coordonnées apparaîtront sur le rapport.</p><div class="grid">
+ <div class="field"><label>Nom de l’entreprise</label><input data-path="entreprise.nom"></div><div class="field"><label>Téléphone</label><input data-path="entreprise.telephone"></div>
+ <div class="field"><label>E-mail</label><input type="email" data-path="entreprise.email"></div><div class="field"><label>Site internet</label><input data-path="entreprise.site"></div>
+ <div class="field full"><label>Adresse</label><textarea data-path="entreprise.adresse"></textarea></div>
+ <div class="field full"><label>Logo de l’entreprise</label><input type="file" id="logoFile" accept="image/*"><div class="photos" id="logoPreview"></div></div>
+ </div></div></section>
+<footer>Clim’Relevé — application de relevé technique. Pensez à exporter régulièrement vos dossiers.</footer>
+</main>
+<script>
+const KEY='clim-releve-data-v1', STORE='clim-releve-archives-v1';
+const blank=()=>({chantier:{date:new Date().toISOString().slice(0,10)},interieurs:[],liaisons:[],exterieur:{photos:[]},electrique:{photos:[]},remplacement:{actif:false,photos:[]},synthese:{},entreprise:{logo:''}});
+let records=[], activeId=null, data=blank();
+function makeId(){return String(Date.now())+'-'+Math.random().toString(36).slice(2,7)}
+function loadRecords(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORE)||'null');
+  if(Array.isArray(saved)&&saved.length){records=saved;activeId=records[0].id;data=records[0].data;return}
+  const legacy=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(legacy){const rec={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:legacy};records=[rec];activeId=rec.id;data=legacy}
+  else {const rec={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blank()};records=[rec];activeId=rec.id;data=rec.data}
+ }catch(e){const rec={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blank()};records=[rec];activeId=rec.id;data=rec.data}
+}
+function save(){
+ const rec=records.find(r=>r.id===activeId);
+ if(rec){rec.data=data;rec.updatedAt=new Date().toISOString()}
+ localStorage.setItem(STORE,JSON.stringify(records));localStorage.setItem(KEY,JSON.stringify(data));
+ document.getElementById('saveStatus').textContent='Enregistré · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ renderPhotos();updateBrand();renderArchive()
+}
+function hydrateForm(){
+ document.querySelectorAll('[data-path]').forEach(el=>{const v=getPath(el.dataset.path);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+ renderLists();renderPhotos();updateBrand();renderArchive()
+}
+function showTab(tab){
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function createNewRecord(){
+ const rec={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blank()};
+ records.unshift(rec);activeId=rec.id;data=rec.data;save();hydrateForm();showTab('chantier');
+}
+function openRecord(id){
+ const rec=records.find(r=>r.id===id);if(!rec)return;
+ activeId=rec.id;data=rec.data;hydrateForm();showTab('chantier');
+}
+function deleteRecord(id){
+ const rec=records.find(r=>r.id===id);if(!rec)return;
+ const label=rec.data?.chantier?.client||'ce relevé';
+ if(!confirm('Supprimer définitivement '+label+' ?'))return;
+ records=records.filter(r=>r.id!==id);
+ if(!records.length){const fresh={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:blank()};records=[fresh]}
+ activeId=records[0].id;data=records[0].data;save();hydrateForm();showTab('accueil');
+}
+function renderArchive(){
+ const el=document.getElementById('archiveList');if(!el)return;
+ if(!records.length){el.innerHTML='<div class="empty-state">Aucun relevé enregistré pour le moment.</div>';return}
+ el.innerHTML=records.slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')).map(r=>{
+  const c=r.data?.chantier||{}, title=c.client||'Nouveau relevé sans nom', place=c.adresse||'Adresse non renseignée';
+  const date=c.date?new Date(c.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date non renseignée';
+  const updated=r.updatedAt?new Date(r.updatedAt).toLocaleDateString('fr-FR'):'';
+  return `<div class="archive-item"><div class="archive-info"><strong>${esc(title)}</strong><div class="muted">${esc(place)} · ${esc(date)} · Modifié le ${esc(updated)}</div></div><div class="archive-actions no-print"><button class="btn primary" onclick="openRecord('${r.id}')">Ouvrir</button><button class="btn danger" onclick="deleteRecord('${r.id}')">Supprimer</button></div></div>`;
+ }).join('');
+}
+
+function getPath(path){return path.split('.').reduce((o,k)=>o?.[k],data)}
+function setPath(path,val){let a=path.split('.'),o=data;for(let i=0;i<a.length-1;i++)o=o[a[i]]??(o[a[i]]={});o[a.at(-1)]=val;save()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('[data-path]').forEach(el=>{let p=el.dataset.path;let v=getPath(p);if(v!==undefined){if(el.type==='checkbox')el.checked=!!v;else el.value=v}el.addEventListener('input',()=>setPath(p,el.type==='checkbox'?el.checked:el.value))});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function photoInput(section){return `<div class="field full"><label>Photos</label><input type="file" accept="image/*" multiple data-repeat-photos="${section}"></div><div class="field full"><div class="photos" id="repeat-photos-${section}"></div></div>`}
+function cardFields(kind,item,i){let fields=kind==='indoor'?[['emplacement','Emplacement'],['type','Type / format'],['marque','Marque'],['modele','Modèle / référence'],['alimentation','Alimentation / observations']]:[['depart','Départ / arrivée'],['longueur','Longueur estimée'],['diametres','Diamètres'],['parcours','Parcours / traversées'],['goulotte','Goulotte / finition'],['observations','Observations']];return `<div class="repeat"><div class="repeat-head"><strong>${kind==='indoor'?'Unité intérieure':'Liaison'} ${i+1}</strong><button class="btn danger no-print" onclick="removeItem('${kind}',${i})">Supprimer</button></div><div class="grid">${fields.map(([k,l])=>`<div class="field"><label>${l}</label><input data-repeat="${kind}.${i}.${k}" value="${esc(item[k]||'')}"></div>`).join('')}${photoInput(kind+'-'+i)}</div></div>`}
+function renderLists(){document.getElementById('indoorList').innerHTML=data.interieurs.map((x,i)=>cardFields('indoor',x,i)).join('');document.getElementById('lineList').innerHTML=data.liaisons.map((x,i)=>cardFields('line',x,i)).join('');document.querySelectorAll('[data-repeat]').forEach(el=>el.addEventListener('input',()=>{let [k,i,f]=el.dataset.repeat.split('.');data[k==='indoor'?'interieurs':'liaisons'][+i][f]=el.value;save()}));document.querySelectorAll('[data-repeat-photos]').forEach(el=>el.addEventListener('change',()=>addPhotos(el.dataset.repeatPhotos,el.files)));renderRepeatPhotos()}
+function addPhotos(section,files){let target;if(section.startsWith('indoor-'))target=data.interieurs[+section.split('-')[1]];else if(section.startsWith('line-'))target=data.liaisons[+section.split('-')[1]];if(!target)return;target.photos=target.photos||[];Array.from(files).forEach(file=>{let r=new FileReader();r.onload=()=>{target.photos.push({name:file.name,data:r.result});save();renderRepeatPhotos()};r.readAsDataURL(file)})}
+function renderRepeatPhotos(){['indoor','line'].forEach(kind=>{let arr=data[kind==='indoor'?'interieurs':'liaisons'];arr.forEach((item,i)=>{let el=document.getElementById('repeat-photos-'+kind+'-'+i);if(el)el.innerHTML=(item.photos||[]).map((p,j)=>`<img src="${p.data}" alt="${esc(p.name)}" title="${esc(p.name)}">`).join('')})})}
+window.removeItem=(kind,i)=>{(kind==='indoor'?data.interieurs:data.liaisons).splice(i,1);save();renderLists()};
+document.getElementById('addIndoor').onclick=()=>{data.interieurs.push({photos:[]});save();renderLists()};
+document.getElementById('addLine').onclick=()=>{data.liaisons.push({photos:[]});save();renderLists()};
+function renderPhotos(){['exterieur','electrique','remplacement'].forEach(k=>{let el=document.getElementById('photos-'+k);if(el)el.innerHTML=(data[k].photos||[]).map(p=>`<img src="${p.data}" alt="${esc(p.name)}" title="${esc(p.name)}">`).join('')});let lp=document.getElementById('logoPreview');if(lp)lp.innerHTML=data.entreprise.logo?`<img src="${data.entreprise.logo}" alt="Logo">`:''}
+function updateBrand(){document.getElementById('brandTitle').textContent=data.entreprise.nom||'Clim’Relevé'}
+document.querySelectorAll('[data-photos]').forEach(el=>el.addEventListener('change',()=>{let k=el.dataset.photos;data[k].photos=data[k].photos||[];Array.from(el.files).forEach(f=>{let r=new FileReader();r.onload=()=>{data[k].photos.push({name:f.name,data:r.result});save()};r.readAsDataURL(f)})}));
+document.getElementById('logoFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{data.entreprise.logo=r.result;save()};r.readAsDataURL(f)});
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='clim-releve-'+(data.chantier.date||'chantier')+'.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.chantier)throw Error();const rec={id:makeId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),data:x};records.unshift(rec);activeId=rec.id;data=x;save();hydrateForm();showTab('chantier');alert('Relevé importé et ajouté à vos archives.')}catch(err){alert('Fichier JSON invalide ou incompatible.')}};r.readAsText(f)};
+document.getElementById('newBtn').onclick=createNewRecord;
+document.getElementById('newFromHome').onclick=createNewRecord;
+window.openRecord=openRecord;window.deleteRecord=deleteRecord;
+document.getElementById('pdfBtn').onclick=()=>window.print();
+loadRecords();hydrateForm();save();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script>
+</body></html>
